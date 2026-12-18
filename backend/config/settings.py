@@ -15,6 +15,8 @@ import os
 
 from pathlib import Path
 from dotenv import load_dotenv
+from django.core.exceptions import ImproperlyConfigured
+import math
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -46,8 +48,10 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     # Third-party applications
     "rest_framework",
-    # Project applications
+    # Project applications Name
     "apps.core.apps.CoreConfig",
+    # Project applications Name ai 
+    "apps.ai.apps.AiConfig",
 ]
 
 MIDDLEWARE = [
@@ -79,7 +83,51 @@ TEMPLATES = [
 
 WSGI_APPLICATION = 'config.wsgi.application'
 
+# ==========================
+# OpenAI Configuration
+# ==========================
 
+OPENAI_API_KEY = os.getenv(
+    "OPENAI_API_KEY", ""
+).strip()
+
+OPENAI_MODEL = os.getenv(
+    "OPENAI_MODEL", "gpt-4.1-mini"
+).strip()
+
+OPENAI_MAX_OUTPUT_TOKENS = int(
+    os.getenv("OPENAI_MAX_OUTPUT_TOKENS", "500")
+)
+
+OPENAI_TIMEOUT = float(
+    os.getenv("OPENAI_TIMEOUT", "30")
+)
+
+OPENAI_MAX_RETRIES = int(
+    os.getenv("OPENAI_MAX_RETRIES", "2")
+)
+
+if not OPENAI_MODEL:
+    raise ImproperlyConfigured(
+        "OPENAI_MODEL cannot be empty."
+    )
+
+if OPENAI_MAX_OUTPUT_TOKENS <= 0:
+    raise ImproperlyConfigured(
+        "OPENAI_MAX_OUTPUT_TOKENS must be positive."
+    )
+
+if not math.isfinite(OPENAI_TIMEOUT) or OPENAI_TIMEOUT <= 0:
+    raise ImproperlyConfigured(
+        "OPENAI_TIMEOUT must be a positive, finite number."
+    )
+
+if OPENAI_MAX_RETRIES < 0:
+    raise ImproperlyConfigured(
+        "OPENAI_MAX_RETRIES cannot be negative."
+    )
+
+    
 # Database
 # https://docs.djangoproject.com/en/5.2/ref/settings/#databases
 
